@@ -19,7 +19,7 @@
     "framer-motion": "^12.23.12",
     "lodash": "^4.17.21",
     "lucide-react": "^0.539.0",
-    "next": "latest",
+    "next": "15.5.8",
     "nodemailer": "^7.0.5",
     "qr-scanner": "^1.4.2",
     "qrcode": "^1.5.4",
