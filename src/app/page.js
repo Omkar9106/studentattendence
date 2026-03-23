@@ -91,14 +91,14 @@ export default function LandingPage() {
         </motion.div>
 
         <motion.h1
-          className="text-5xl sm:text-7xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-500 to-yellow-300 bg-clip-text text-transparent drop-shadow-lg"
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-500 to-yellow-300 bg-clip-text text-transparent drop-shadow-lg leading-tight"
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
-          Transform Attendance into <br /> 
+          Transform Attendance into <br className="hidden sm:block" /> 
           <motion.span 
-            className="inline-block mt-2"
+            className="inline-block mt-1 sm:mt-2"
             animate={{
               backgroundPosition: ['0% center', '200% center'],
             }}
@@ -122,7 +122,7 @@ export default function LandingPage() {
         </motion.h1>
 
         <motion.p
-          className="text-gray-300 mt-6 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto"
+          className="text-gray-300 mt-4 sm:mt-6 text-base sm:text-lg lg:text-xl leading-relaxed max-w-2xl mx-auto px-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.8 }}
@@ -131,7 +131,7 @@ export default function LandingPage() {
         </motion.p>
 
         <motion.div 
-          className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto"
+          className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto px-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.8 }}
@@ -139,21 +139,21 @@ export default function LandingPage() {
           {features.map((feature, index) => (
             <motion.div 
               key={index}
-              className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
+              className="flex items-center gap-2 text-xs sm:text-sm text-gray-400 hover:text-white transition-colors"
               whileHover={{ scale: 1.05 }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 + (index * 0.1) }}
             >
-              <FiCheckCircle className="text-green-400" />
-              {feature}
+              <FiCheckCircle className="text-green-400 flex-shrink-0" />
+              <span className="truncate">{feature}</span>
             </motion.div>
           ))}
         </motion.div>
 
         {/* Buttons */}
         <motion.div
-          className="flex flex-col sm:flex-row justify-center gap-6 mt-12"
+          className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mt-8 sm:mt-12 px-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1, duration: 0.8 }}
@@ -162,7 +162,7 @@ export default function LandingPage() {
             onClick={() => router.push("/dashboard/login")}
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
-            className="group relative px-8 py-4 rounded-full bg-yellow-400 text-black font-semibold overflow-hidden transition-all duration-500"
+            className="group relative px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-yellow-400 text-black font-semibold overflow-hidden transition-all duration-500 w-full sm:w-auto"
             initial={{ opacity: 0, x: -20 }}
             animate={{ 
               opacity: 1, 
@@ -189,7 +189,7 @@ export default function LandingPage() {
             }}
             whileTap={{ scale: 0.98 }}
           >
-            <span className="relative z-10 flex items-center gap-2 ">
+            <span className="relative z-10 flex items-center justify-center gap-2">
               Get Started
               <motion.span
                 animate={{ x: isHovered ? 5 : 0 }}
@@ -206,7 +206,7 @@ export default function LandingPage() {
 
           <motion.button
             onClick={() => router.push("/dashboard/signup")}
-            className="group relative px-8 py-4 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold overflow-hidden"
+            className="group relative px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold overflow-hidden transition-all duration-500 w-full sm:w-auto"
             initial={{ opacity: 0, x: 20 }}
             animate={{ 
               opacity: 1, 
@@ -233,7 +233,7 @@ export default function LandingPage() {
             }}
             whileTap={{ scale: 0.98 }}
           >
-            <span className="relative z-10 flex items-center gap-2">
+            <span className="relative z-10 flex items-center justify-center gap-2">
               Create Account
               <motion.span
                 animate={{ x: isHovered ? 5 : 0 }}
@@ -252,7 +252,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <motion.footer
-        className="absolute bottom-0 text-gray-500 text-sm"
+        className="absolute bottom-0 text-gray-500 text-xs sm:text-sm px-4 text-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1, duration: 0.6 }}

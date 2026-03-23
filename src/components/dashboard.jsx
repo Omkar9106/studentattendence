@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { LayoutDashboard, CheckSquare, Edit, User, Users, Clock, BookOpen, GraduationCap, Shield, Settings, Calendar, Award, UserCheck, School, Database, AlertTriangle } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Edit, User, Users, Clock, BookOpen, GraduationCap, Shield, Settings, Calendar, Award, UserCheck, School, Database, AlertTriangle, Menu, X, Bell } from "lucide-react";
 import { collection, query, where, getDocs, doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { debounce } from 'lodash';
@@ -432,6 +432,8 @@ const LoadingSpinner = () => (
 const Dashboard = () => {
   const [currentView, setCurrentView] = useState("dashboard");
   const [userRole, setUserRole] = useState("student"); // Default to student
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [stats, setStats] = useState({
     totalStudents: 0,
     presentToday: 0,
@@ -457,6 +459,26 @@ const Dashboard = () => {
       }
     }
   }, [currentUser]);
+
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Close mobile menu when navigating
+  const handleNavigation = (viewId) => {
+    setCurrentView(viewId);
+    if (isMobile) {
+      setIsMobileMenuOpen(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading && !currentUser) {
@@ -649,99 +671,259 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-lg z-50">
-        <div className="flex items-center justify-center h-16 px-4 bg-gradient-to-r from-blue-600 to-indigo-600">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-blue-600" />
-            </div>
-            <h1 className="text-xl font-bold text-white">Attendance System</h1>
-          </div>
-        </div>
-        
-        {/* User Role Badge */}
-        <div className="px-4 py-3 border-b border-gray-200">
-          <div className="flex items-center space-x-2">
-            <div className={`w-2 h-2 rounded-full ${
-              userRole === 'admin' ? 'bg-red-500' : 
-              userRole === 'teacher' ? 'bg-green-500' : 'bg-blue-500'
-            }`}></div>
-            <span className="text-sm font-medium text-gray-600 capitalize">{userRole} Portal</span>
-          </div>
-          {/* Development Role Switcher */}
-          <div className="mt-2">
-            <select 
-              value={userRole} 
-              onChange={(e) => setUserRole(e.target.value)}
-              className="text-xs px-2 py-1 border border-gray-300 rounded"
-            >
-              <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
-        </div>
+      {/* Mobile Menu Overlay */}
+      {isMobile && isMobileMenuOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
 
-        <nav className="mt-6">
-          <div className="space-y-1">
-            {sidebarItems.map((item) => (
-              <motion.button
-                key={item.id}
-                onClick={() => setCurrentView(item.id)}
-                whileHover={{ scale: 1.02, x: 5 }}
-                whileTap={{ scale: 0.98 }}
-                className={`flex items-center w-full px-6 py-3 text-left transition-all duration-200 ${
-                  currentView === item.id 
-                    ? "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 border-r-4 border-blue-600 font-medium" 
-                    : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
-                }`}
-              >
-                {item.icon}
-                <span className="ml-3">{item.label}</span>
-              </motion.button>
-            ))}
+      {/* Mobile Sidebar (Slide-out) */}
+      {isMobile && (
+        <motion.div
+          initial={{ x: -300 }}
+          animate={{ x: isMobileMenuOpen ? 0 : -300 }}
+          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          className="fixed inset-y-0 left-0 w-72 bg-white shadow-xl z-50 md:hidden"
+        >
+          <div className="flex items-center justify-between h-16 px-4 bg-gradient-to-r from-blue-600 to-indigo-600">
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <GraduationCap className="w-5 h-5 text-blue-600" />
+              </div>
+              <h1 className="text-xl font-bold text-white">Attendance System</h1>
+            </div>
+            <button
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="text-white hover:bg-white/10 p-2 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
           
-          <div className="absolute bottom-0 w-full p-4 border-t border-gray-200">
-            <motion.button
-              onClick={handleLogout}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex items-center w-full px-6 py-3 text-left text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-md transition-all duration-200"
-            >
-              <User className="w-5 h-5 mr-3" />
-              Logout
-            </motion.button>
+          {/* User Role Badge */}
+          <div className="px-4 py-3 border-b border-gray-200">
+            <div className="flex items-center space-x-2">
+              <div className={`w-2 h-2 rounded-full ${
+                userRole === 'admin' ? 'bg-red-500' : 
+                userRole === 'teacher' ? 'bg-green-500' : 'bg-blue-500'
+              }`}></div>
+              <span className="text-sm font-medium text-gray-600 capitalize">{userRole} Portal</span>
+            </div>
+            {/* Development Role Switcher */}
+            <div className="mt-2">
+              <select 
+                value={userRole} 
+                onChange={(e) => setUserRole(e.target.value)}
+                className="text-xs px-2 py-1 border border-gray-300 rounded w-full"
+              >
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
           </div>
-        </nav>
-      </div>
+
+          <nav className="mt-6">
+            <div className="space-y-1">
+              {sidebarItems.map((item) => (
+                <motion.button
+                  key={item.id}
+                  onClick={() => handleNavigation(item.id)}
+                  whileHover={{ scale: 1.02, x: 5 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`flex items-center w-full px-6 py-3 text-left transition-all duration-200 ${
+                    currentView === item.id 
+                      ? "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 border-r-4 border-blue-600 font-medium" 
+                      : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  }`}
+                >
+                  {item.icon}
+                  <span className="ml-3">{item.label}</span>
+                </motion.button>
+              ))}
+            </div>
+            
+            <div className="absolute bottom-0 w-full p-4 border-t border-gray-200">
+              <motion.button
+                onClick={handleLogout}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="flex items-center w-full px-6 py-3 text-left text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-md transition-all duration-200"
+              >
+                <User className="w-5 h-5 mr-3" />
+                Logout
+              </motion.button>
+            </div>
+          </nav>
+        </motion.div>
+      )}
+
+      {/* Desktop Sidebar */}
+      {!isMobile && (
+        <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-lg z-40 hidden md:block">
+          <div className="flex items-center justify-center h-16 px-4 bg-gradient-to-r from-blue-600 to-indigo-600">
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <GraduationCap className="w-5 h-5 text-blue-600" />
+              </div>
+              <h1 className="text-xl font-bold text-white">Attendance System</h1>
+            </div>
+          </div>
+          
+          {/* User Role Badge */}
+          <div className="px-4 py-3 border-b border-gray-200">
+            <div className="flex items-center space-x-2">
+              <div className={`w-2 h-2 rounded-full ${
+                userRole === 'admin' ? 'bg-red-500' : 
+                userRole === 'teacher' ? 'bg-green-500' : 'bg-blue-500'
+              }`}></div>
+              <span className="text-sm font-medium text-gray-600 capitalize">{userRole} Portal</span>
+            </div>
+            {/* Development Role Switcher */}
+            <div className="mt-2">
+              <select 
+                value={userRole} 
+                onChange={(e) => setUserRole(e.target.value)}
+                className="text-xs px-2 py-1 border border-gray-300 rounded"
+              >
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <nav className="mt-6">
+            <div className="space-y-1">
+              {sidebarItems.map((item) => (
+                <motion.button
+                  key={item.id}
+                  onClick={() => setCurrentView(item.id)}
+                  whileHover={{ scale: 1.02, x: 5 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`flex items-center w-full px-6 py-3 text-left transition-all duration-200 ${
+                    currentView === item.id 
+                      ? "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 border-r-4 border-blue-600 font-medium" 
+                      : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  }`}
+                >
+                  {item.icon}
+                  <span className="ml-3">{item.label}</span>
+                </motion.button>
+              ))}
+            </div>
+            
+            <div className="absolute bottom-0 w-full p-4 border-t border-gray-200">
+              <motion.button
+                onClick={handleLogout}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="flex items-center w-full px-6 py-3 text-left text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-md transition-all duration-200"
+              >
+                <User className="w-5 h-5 mr-3" />
+                Logout
+              </motion.button>
+            </div>
+          </nav>
+        </div>
+      )}
 
       {/* Main Content */}
-      <div className="pl-64">
-        <header className="bg-white shadow">
-          <div className="flex items-center justify-between h-16 px-6">
-            <div className="flex items-center">
-              <span className="text-sm text-gray-700 mr-4">
-                {currentUser?.email}
-              </span>
-              <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                {currentUser?.email?.charAt(0).toUpperCase()}
+      <div className={`${isMobile ? 'ml-0' : 'ml-64'} transition-all duration-300`}>
+        {/* Mobile Header */}
+        {isMobile && (
+          <header className="bg-white shadow-sm sticky top-0 z-30">
+            <div className="flex items-center justify-between h-16 px-4">
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => setIsMobileMenuOpen(true)}
+                  className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <Menu className="w-5 h-5 text-gray-700" />
+                </button>
+                <div className="flex items-center space-x-2">
+                  <div className="w-6 h-6 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-sm font-semibold text-gray-800">Attendance</span>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Suspense fallback={<div className="w-6 h-6"></div>}>
+                  <NotificationPanel userRole={userRole} />
+                </Suspense>
+                <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm">
+                  {currentUser?.email?.charAt(0).toUpperCase()}
+                </div>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
-              <Suspense fallback={<div className="w-6 h-6"></div>}>
-                <NotificationPanel userRole={userRole} />
-              </Suspense>
+          </header>
+        )}
+
+        {/* Desktop Header */}
+        {!isMobile && (
+          <header className="bg-white shadow">
+            <div className="flex items-center justify-between h-16 px-6">
+              <div className="flex items-center">
+                <span className="text-sm text-gray-700 mr-4">
+                  {currentUser?.email}
+                </span>
+                <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                  {currentUser?.email?.charAt(0).toUpperCase()}
+                </div>
+              </div>
+              <div className="flex items-center space-x-4">
+                <Suspense fallback={<div className="w-6 h-6"></div>}>
+                  <NotificationPanel userRole={userRole} />
+                </Suspense>
+              </div>
             </div>
-          </div>
-        </header>
-        <main className="p-6">
+          </header>
+        )}
+
+        {/* Main Content Area */}
+        <main className={`${isMobile ? 'p-4' : 'p-6'}`}>
           <Suspense fallback={<LoadingSpinner />}>
             {renderContent()}
           </Suspense>
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      {isMobile && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30 md:hidden">
+          <div className="flex justify-around py-2">
+            {sidebarItems.slice(0, 4).map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleNavigation(item.id)}
+                className={`flex flex-col items-center p-2 rounded-lg transition-colors ${
+                  currentView === item.id 
+                    ? "text-blue-600" 
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                <div className="w-5 h-5">
+                  {item.icon}
+                </div>
+                <span className="text-xs mt-1">{item.label}</span>
+              </button>
+            ))}
+            <button
+              onClick={handleLogout}
+              className="flex flex-col items-center p-2 rounded-lg text-gray-500 hover:text-red-600 transition-colors"
+            >
+              <User className="w-5 h-5" />
+              <span className="text-xs mt-1">Logout</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
